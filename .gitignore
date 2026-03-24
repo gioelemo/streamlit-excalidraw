@@ -2,11 +2,10 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 dist/
-build/
 *.egg
 .venv/
 .env
 .DS_Store
 
-# Node (frontend dev artifacts only — frontend/build/ is tracked)
+# Node
 streamlit_excalidraw/frontend/node_modules/
