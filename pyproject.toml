@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "streamlit-excalidraw"
+version = "0.1.0"
+description = "A Streamlit custom component that wraps the Excalidraw whiteboard editor"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["streamlit>=1.45"]
+
+[project.urls]
+Homepage = "https://github.com/gioelemo/streamlit-excalidraw"
+Repository = "https://github.com/gioelemo/streamlit-excalidraw"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["streamlit_excalidraw*"]
+
+[tool.setuptools.package-data]
+streamlit_excalidraw = ["frontend/build/**/*", "pyproject.toml", "py.typed"]
