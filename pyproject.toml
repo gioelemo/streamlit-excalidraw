@@ -120,3 +120,12 @@ module = [
     "streamlit.components.*",
 ]
 ignore_missing_imports = true
+
+# ── Pyright ────────────────────────────────────────────────────────
+[tool.pyright]
+pythonVersion = "3.10"
+typeCheckingMode = "basic"
+include = ["streamlit_excalidraw/"]
+exclude = ["**/node_modules", "**/__pycache__", "build", "dist"]
+reportMissingImports = "none"
+reportMissingModuleSource = "none"  # CI doesn't install all optional deps
