@@ -1,6 +1,7 @@
 """Minimal example demonstrating the Excalidraw whiteboard component."""
 
 import streamlit as st
+
 from streamlit_excalidraw import excalidraw_whiteboard
 
 st.set_page_config(page_title="Excalidraw Demo", layout="wide")
