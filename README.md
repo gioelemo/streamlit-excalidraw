@@ -2,6 +2,11 @@
 
 A [Streamlit](https://streamlit.io) custom component that embeds the [Excalidraw](https://excalidraw.com) whiteboard editor.
 
+Works in both directions: draw a scene from Python and read back what is on the
+canvas.
+
+![Pushing a scene into the canvas and exporting it back out](docs/demo.png)
+
 ## Installation
 
 ```bash
