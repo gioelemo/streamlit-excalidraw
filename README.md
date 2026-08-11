@@ -2,6 +2,11 @@
 
 A [Streamlit](https://streamlit.io) custom component that embeds the [Excalidraw](https://excalidraw.com) whiteboard editor.
 
+Works in both directions: draw a scene from Python and read back what is on the
+canvas.
+
+![Pushing a scene into the canvas and exporting it back out](docs/demo.png)
+
 ## Installation
 
 ```bash
@@ -10,28 +15,105 @@ pip install git+https://github.com/gioelemo/streamlit-excalidraw.git
 
 ## Usage
 
+### Reading the canvas
+
 ```python
 import streamlit as st
 from streamlit_excalidraw import excalidraw_whiteboard
 
 trigger = st.button("Export canvas")
-export_data = excalidraw_whiteboard(height=600, key="my_canvas", trigger_export=trigger)
+result = excalidraw_whiteboard(height=600, key="my_canvas", trigger_export=trigger)
 
-if export_data:
-    st.image(export_data, caption="Exported canvas")
+if result and result["png"]:
+    st.image(result["png"], caption="Exported canvas")
+    st.json(result["elements"])
+```
+
+### Drawing into the canvas
+
+```python
+import json
+
+elements = json.dumps(
+    [
+        {
+            "type": "rectangle",
+            "x": 100,
+            "y": 100,
+            "width": 200,
+            "height": 90,
+            "backgroundColor": "#a5d8ff",
+            "fillStyle": "solid",
+            "label": {"text": "Beam", "fontSize": 20},
+        },
+    ]
+)
+
+# Bump the version whenever you want the canvas overwritten; keep it stable
+# and reruns will not disturb what the user is drawing.
+if st.button("Draw"):
+    st.session_state.seq = st.session_state.get("seq", 0) + 1
+
+excalidraw_whiteboard(
+    key="my_canvas",
+    elements=elements,
+    scene_version=f"demo:{st.session_state.get('seq', 0)}",
+)
 ```
 
 ## API
 
-### `excalidraw_whiteboard(height=650, key=None, trigger_export=False)`
+### `excalidraw_whiteboard(height=650, key=None, trigger_export=False, elements=None, scene_version=None)`
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `height` | `int` | `650` | Height of the whiteboard in pixels |
 | `key` | `str \| None` | `None` | Unique key for the component instance |
-| `trigger_export` | `bool` | `False` | When `True`, exports the canvas as a base64 PNG |
+| `trigger_export` | `bool` | `False` | When `True`, exports the canvas |
+| `elements` | `str \| None` | `None` | JSON array string of Excalidraw elements to draw. Loose skeletons are fine — the component fills in the rest. `None` leaves the canvas untouched |
+| `scene_version` | `str \| None` | `None` | Opaque token deciding *when* `elements` is written — see below |
 
-**Returns:** `str | None` — base64-encoded PNG data URL when export is triggered, `None` otherwise.
+**Returns:** `dict | None` — `None` until an export is triggered, then:
+
+| Key | Type | Description |
+|---|---|---|
+| `png` | `str \| None` | Base64-encoded PNG data URL, or `None` if the canvas was empty |
+| `elements` | `str` | JSON array string of the current scene (`"[]"` when empty) |
+| `exported_at` | `str` | ISO-8601 timestamp, unique per export — a reliable de-duplication key |
+
+#### How `scene_version` works
+
+The scene is written only when `scene_version` **changes**. Streamlit re-sends
+every argument on every rerun, so without this the component would overwrite the
+canvas continuously and erase whatever the user was mid-way through drawing.
+
+Prefer a counter-like token (`f"{chat_id}:{seq}"`) over a hash of the content: a
+content-derived value re-triggers the write if the user erases back to a scene
+that was pushed earlier. When omitted, the `elements` payload itself is used.
+
+Pushed scenes go into Excalidraw's undo history, so a user can `Ctrl-Z` a
+drawing they did not ask for.
+
+### Migrating from 0.1.x
+
+The return value changed from a bare base64 PNG string to a dict.
+
+```python
+# 0.1.x
+data = excalidraw_whiteboard(trigger_export=trigger)
+if data:
+    st.image(data)
+
+# 0.2.0
+result = excalidraw_whiteboard(trigger_export=trigger)
+if result and result["png"]:
+    st.image(result["png"])
+```
+
+Note the truthiness check. An empty canvas used to return `None`; it now returns
+a dict with `png=None` and `elements="[]"`, so that "exported an empty canvas"
+is distinguishable from "no export has happened". Test `result["png"]`, not
+`result`.
 
 ## Development
 
