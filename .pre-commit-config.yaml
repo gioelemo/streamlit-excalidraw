@@ -8,12 +8,28 @@ repos:
     hooks:
       - id: check-symlinks
       - id: destroyed-symlinks
+      # The three excludes below cover frontend/build/, which holds a
+      # *generated* Vite bundle committed on purpose: consumers install this
+      # package with `pip install git+https://...`, which runs no Node, so the
+      # compiled asset has to be in the repo or the component renders nothing.
+      # Two things the defaults get wrong about it:
+      #
+      #  - The bundle is ~8 MB and Vite hashes it into the filename, so every
+      #    rebuild is an *added* file rather than a modified one, and
+      #    check-added-large-files (500 kB default) rejects it outright.
+      #  - trailing-whitespace and end-of-file-fixer will rewrite minified JS.
+      #    They already did once -- b1b0b70 stripped 38 lines inside the bundle.
+      #    It survived, but leaving a hook armed to edit a build artifact
+      #    byte-by-byte is not worth the risk.
       - id: trailing-whitespace
+        exclude: ^streamlit_excalidraw/frontend/build/
       - id: end-of-file-fixer
+        exclude: ^streamlit_excalidraw/frontend/build/
       - id: check-yaml
       - id: check-toml
       - id: check-ast
       - id: check-added-large-files
+        exclude: ^streamlit_excalidraw/frontend/build/
       - id: check-merge-conflict
       - id: check-executables-have-shebangs
       - id: check-shebang-scripts-are-executable
@@ -31,6 +47,15 @@ repos:
       - id: conventional-commit-lint
   - repo: local
     hooks:
+      # Catches the failure mode a committed build artifact creates: source
+      # edited, bundle not rebuilt, and every consumer silently keeps the old
+      # compiled component. Only fires when the watched sources are staged.
+      - id: check-bundle-rebuilt
+        name: frontend bundle rebuilt alongside its source
+        entry: scripts/check-bundle-rebuilt.sh
+        language: script
+        pass_filenames: false
+        files: ^streamlit_excalidraw/frontend/(src/|package\.json|vite\.config\.ts|tsconfig\.json)
       - id: pyright
         name: pyright
         entry: pyright
