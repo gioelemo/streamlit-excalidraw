@@ -5,7 +5,7 @@ from typing import Any
 
 import streamlit.components.v1 as components
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 _RELEASE = True
 
