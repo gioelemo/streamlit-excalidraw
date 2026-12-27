@@ -131,10 +131,12 @@ A `check-bundle-rebuilt` pre-commit hook guards against this; run
 
 ### Rebuilding the bundle
 
+The build needs Node 20.19+ or 22.12+ (Vite 8).
+
 ```bash
 cd streamlit_excalidraw/frontend
 npm ci                 # `ci`, not `install` -- package-lock.json is committed
-npm run build          # rimraf build -> tsc --noEmit -> vite build (~10 min)
+npm run build          # rimraf build -> tsc --noEmit -> vite build (seconds)
 cd ../..
 git add -A streamlit_excalidraw/frontend/build
 ```
